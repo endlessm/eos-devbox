@@ -54,7 +54,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends code \
 
 # Zed only ships as a tarball. It draws with Vulkan, so it needs Mesa's
 # drivers in the box. Its updater rsyncs new releases over its own
-# directory, so let the box's user write there.
+# directory, so let the box's user write there. StartupWMClass lets the
+# shell match Zed's window to its exported launcher.
 ARG ZED_VERSION=1.33.0
 ARG ZED_SHA256=6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -67,6 +68,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm /tmp/zed.tar.gz \
     && ln -s /opt/zed.app/bin/zed /usr/local/bin/zed \
     && cp /opt/zed.app/share/applications/dev.zed.Zed.desktop /usr/share/applications/ \
+    && sed -i '/^\[Desktop Entry\]/a StartupWMClass=dev.zed.Zed' \
+      /usr/share/applications/dev.zed.Zed.desktop \
     && cp -r /opt/zed.app/share/icons/hicolor /usr/share/icons/ \
     && chmod -R a+rwX /opt/zed.app
 
