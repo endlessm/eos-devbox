@@ -79,3 +79,10 @@ RUN apt-get update && apt-get install -y claude-desktop \
 
 LABEL org.opencontainers.image.source=https://github.com/endlessm/eos-devbox
 LABEL org.opencontainers.image.description="Endless OS dev box for distrobox"
+# Launchers to export to the host after creating the box. They are listed
+# by path so that each exported launcher keeps its own StartupWMClass.
+LABEL org.endlessos.eos-devbox.exported-apps="\
+/usr/share/applications/com.anthropic.Claude.desktop \
+/usr/share/applications/com.microsoft.VSCode.desktop \
+/usr/share/applications/com.microsoft.VSCode.UrlHandler.desktop \
+/usr/share/applications/dev.zed.Zed.desktop"

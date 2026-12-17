@@ -53,6 +53,7 @@ podman build -f Containerfile -t eos-devbox .
 
 Endless OS preloads the image during the image build. At first login,
 [`assemble/eos-devbox-setup`](assemble/eos-devbox-setup) creates the box from
-[`assemble/distrobox.ini`](assemble/distrobox.ini), exports the VS Code,
-Zed and Claude Desktop launchers to the desktop, and installs
+[`assemble/distrobox.ini`](assemble/distrobox.ini), exports the launchers
+listed in the image's `org.endlessos.eos-devbox.exported-apps` label
+(Claude Desktop, VS Code and Zed) to the desktop, and installs
 [Claude Code](https://code.claude.com/) into the user's home directory.
