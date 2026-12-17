@@ -21,7 +21,8 @@ Creator Edition.
 - **[Zed](https://zed.dev/),** from its release tarball in `/opt/zed.app`, with
   Mesa's Vulkan drivers, which it needs to draw. Zed has no apt repository, so
   the Containerfile pins its version and checksum: bump `ZED_VERSION` and
-  `ZED_SHA256` to update it.
+  `ZED_SHA256` to update it. `/opt/zed.app` is writable so Zed's own updater
+  can update it in each user's box between image builds.
 
 The vendor repositories stay configured in the image, so `sudo apt update &&
 sudo apt upgrade` inside the box updates the apps. Their signing keys are
