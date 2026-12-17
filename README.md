@@ -1,0 +1,55 @@
+# eos-devbox
+
+A Debian container image for [distrobox](https://distrobox.it/) with the
+developer tools that only ship as vendor `.deb` packages, for Endless OS
+Creator Edition.
+
+- **Base:** Debian stable (`debian:trixie`), with distrobox's dependencies
+  preinstalled so first entry is quick.
+- **Toolchains:** build-essential, git, Python 3 with pip and venv, Node.js
+  with npm, and [uv](https://github.com/astral-sh/uv).
+- **Agent tools:** the command-line tools coding agents such as Claude Code
+  use most: ripgrep, fd, jq, shellcheck, sqlite3, git-lfs, pipx, clipboard
+  tools for Wayland and X11, and network and process debugging tools.
+- **Host integration:** [host-spawn](https://github.com/1player/host-spawn),
+  with an `xdg-open` that uses it, so apps in the box open links, such as
+  sign-in pages, in the host's browser.
+- **Vendor apps,** each from its vendor's apt repository:
+  - [GitHub CLI](https://cli.github.com/) (`gh`)
+  - [Visual Studio Code](https://code.visualstudio.com/) (`code`)
+  - [Cursor](https://cursor.com/) (`cursor`)
+  - [Claude Desktop](https://code.claude.com/docs/en/desktop-linux) (`claude-desktop`, beta)
+
+The vendor repositories stay configured in the image, so `sudo apt update &&
+sudo apt upgrade` inside the box updates the apps. Their signing keys are
+committed in [`apt/keyrings`](apt/keyrings) rather than fetched at build time:
+
+| Key | Fingerprint |
+|---|---|
+| `microsoft.asc` | `BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF` |
+| `githubcli.gpg` | `2C61 0620 1985 B60E 6C7A C873 23F3 D4EA 7571 6059` |
+| `cursor.asc` | `380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6` |
+| `claude-desktop.asc` | `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE` |
+
+## Image
+
+CI builds the image on every push to `main` and weekly, and pushes it to
+`ghcr.io/endlessm/eos-devbox` as `latest` and as a `YYYYMMDD` tag. Layers go
+from least to most often changed, one per vendor app, so updated devices pull
+only the layers that changed.
+
+The image bundles third-party proprietary software (VS Code, Cursor and Claude
+Desktop), so it is published as a private package. To use the image elsewhere,
+build it yourself:
+
+```sh
+podman build -f Containerfile -t eos-devbox .
+```
+
+## Using it
+
+Endless OS preloads the image during the image build. At first login,
+[`assemble/eos-devbox-setup`](assemble/eos-devbox-setup) creates the box from
+[`assemble/distrobox.ini`](assemble/distrobox.ini), exports the VS Code,
+Cursor and Claude Desktop launchers to the desktop, and installs
+[Claude Code](https://code.claude.com/) into the user's home directory.

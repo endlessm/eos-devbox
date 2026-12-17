@@ -1,0 +1,12 @@
+#!/bin/sh
+# Create the dev box for the current user and export its launchers.
+# Run once per user, at first login; safe to run again.
+set -eu
+
+manifest=${1:-/usr/share/eos-devbox/distrobox.ini}
+
+distrobox assemble create --file "$manifest"
+
+# Claude Code installs into $HOME and keeps itself updated
+distrobox enter eos-devbox -- sh -c \
+  'command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash'

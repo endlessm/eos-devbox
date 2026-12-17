@@ -1,0 +1,63 @@
+# Endless OS dev box: one Debian distrobox with the developer tools that
+# only ship as vendor .debs. Layers go from least to most often changed,
+# one per vendor app, so devices pull only what changed. Don't squash.
+FROM docker.io/library/debian:trixie
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Distrobox dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bc bsdutils bzip2 ca-certificates coreutils curl diffutils findutils \
+      gpg hostname iputils-ping less locales lsof man-db mount passwd pigz \
+      pinentry-gnome3 procps rsync ssh sudo time tree unzip util-linux \
+      wget xauth zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Toolchains: C, Python, Node
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential git nodejs npm python3 python3-pip python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# Command-line tools coding agents such as Claude Code reach for
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bind9-dnsutils fd-find file git-lfs htop jq netcat-openbsd pipx \
+      ripgrep shellcheck socat sqlite3 strace wl-clipboard xclip zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# host-spawn runs commands on the host. xdg-open uses it so apps in the box
+# can open the host's browser, such as for sign-in. host-spawn runs in the
+# current directory, so start from one that exists on the host.
+RUN curl -fsSL -o /usr/local/bin/host-spawn \
+      https://github.com/1player/host-spawn/releases/download/v1.6.2/host-spawn-x86_64 \
+    && echo '077bc09a087292447ba17cfe2156a93f71bf56c4c6be8e38d3abe65c1240f34c  /usr/local/bin/host-spawn' \
+      | sha256sum -c - \
+    && chmod 0755 /usr/local/bin/host-spawn \
+    && printf '%s\n' '#!/bin/sh' \
+      '[ -d "/run/host$PWD" ] || cd "$HOME" || cd /' \
+      'exec /usr/local/bin/host-spawn xdg-open "$@"' \
+      > /usr/local/bin/xdg-open \
+    && chmod +x /usr/local/bin/xdg-open
+
+# Vendor apt repositories, so the box can update in place with apt
+COPY apt/keyrings/ /usr/share/keyrings/
+COPY apt/sources.list.d/ /etc/apt/sources.list.d/
+# Stop the vendor packages adding duplicate copies of these repositories
+RUN echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections \
+    && echo 'CLAUDE_DESKTOP_ADD_REPO="false"' > /etc/default/claude-desktop
+
+RUN apt-get update && apt-get install -y --no-install-recommends gh \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y --no-install-recommends code \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y --no-install-recommends cursor \
+    && rm -rf /var/lib/apt/lists/*
+
+# With recommends: QEMU, OVMF and virtiofsd for Cowork
+RUN apt-get update && apt-get install -y claude-desktop \
+    && rm -rf /var/lib/apt/lists/*
+
+LABEL org.opencontainers.image.source=https://github.com/endlessm/eos-devbox
+LABEL org.opencontainers.image.description="Endless OS dev box for distrobox"
