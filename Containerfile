@@ -21,8 +21,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 # Command-line tools coding agents such as Claude Code reach for
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      bind9-dnsutils fd-find file git-lfs htop jq netcat-openbsd pipx \
-      ripgrep shellcheck socat sqlite3 strace wl-clipboard xclip zstd \
+      file git-lfs jq poppler-utils ripgrep shellcheck wl-clipboard xclip \
+      zstd \
     && rm -rf /var/lib/apt/lists/*
 
 # host-spawn runs commands on the host. xdg-open uses it so apps in the box

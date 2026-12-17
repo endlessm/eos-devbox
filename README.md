@@ -8,9 +8,9 @@ Creator Edition.
   preinstalled so first entry is quick.
 - **Toolchains:** build-essential, git, Python 3 with pip and venv, Node.js
   with npm, and [uv](https://github.com/astral-sh/uv).
-- **Agent tools:** the command-line tools coding agents such as Claude Code
-  use most: ripgrep, fd, jq, shellcheck, sqlite3, git-lfs, pipx, clipboard
-  tools for Wayland and X11, and network and process debugging tools.
+- **Agent tools:** command-line tools coding agents such as Claude Code use:
+  ripgrep, jq, shellcheck, `file`, `pdftotext`, git-lfs, zstd, and clipboard
+  tools for Wayland and X11.
 - **Host integration:** [host-spawn](https://github.com/1player/host-spawn),
   with an `xdg-open` that uses it, so apps in the box open links, such as
   sign-in pages, in the host's browser.
@@ -38,9 +38,9 @@ CI builds the image on every push to `main` and weekly, and pushes it to
 from least to most often changed, one per vendor app, so updated devices pull
 only the layers that changed.
 
-The image bundles third-party proprietary software (VS Code, Cursor and Claude
-Desktop), so it is published as a private package. To use the image elsewhere,
-build it yourself:
+The image is public, so Endless OS systems can pull updates without
+credentials. It includes third-party proprietary software (VS Code, Cursor
+and Claude Desktop) under their vendors' licences. To build it yourself:
 
 ```sh
 podman build -f Containerfile -t eos-devbox .
