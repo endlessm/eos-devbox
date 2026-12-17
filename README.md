@@ -17,8 +17,11 @@ Creator Edition.
 - **Vendor apps,** each from its vendor's apt repository:
   - [GitHub CLI](https://cli.github.com/) (`gh`)
   - [Visual Studio Code](https://code.visualstudio.com/) (`code`)
-  - [Cursor](https://cursor.com/) (`cursor`)
   - [Claude Desktop](https://code.claude.com/docs/en/desktop-linux) (`claude-desktop`, beta)
+- **[Zed](https://zed.dev/),** from its release tarball in `/opt/zed.app`, with
+  Mesa's Vulkan drivers, which it needs to draw. Zed has no apt repository, so
+  the Containerfile pins its version and checksum: bump `ZED_VERSION` and
+  `ZED_SHA256` to update it.
 
 The vendor repositories stay configured in the image, so `sudo apt update &&
 sudo apt upgrade` inside the box updates the apps. Their signing keys are
@@ -28,7 +31,6 @@ committed in [`apt/keyrings`](apt/keyrings) rather than fetched at build time:
 |---|---|
 | `microsoft.asc` | `BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF` |
 | `githubcli.gpg` | `2C61 0620 1985 B60E 6C7A C873 23F3 D4EA 7571 6059` |
-| `cursor.asc` | `380F F4BC DC34 A4BD 92A3 5653 42A1 772E 62E4 92D6` |
 | `claude-desktop.asc` | `31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE` |
 
 ## Image
@@ -39,8 +41,8 @@ from least to most often changed, one per vendor app, so updated devices pull
 only the layers that changed.
 
 The image is public, so Endless OS systems can pull updates without
-credentials. It includes third-party proprietary software (VS Code, Cursor
-and Claude Desktop) under their vendors' licences. To build it yourself:
+credentials. It includes third-party proprietary software (VS Code and
+Claude Desktop) under their vendors' licences. To build it yourself:
 
 ```sh
 podman build -f Containerfile -t eos-devbox .
@@ -51,5 +53,5 @@ podman build -f Containerfile -t eos-devbox .
 Endless OS preloads the image during the image build. At first login,
 [`assemble/eos-devbox-setup`](assemble/eos-devbox-setup) creates the box from
 [`assemble/distrobox.ini`](assemble/distrobox.ini), exports the VS Code,
-Cursor and Claude Desktop launchers to the desktop, and installs
+Zed and Claude Desktop launchers to the desktop, and installs
 [Claude Code](https://code.claude.com/) into the user's home directory.

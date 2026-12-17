@@ -52,8 +52,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends gh \
 RUN apt-get update && apt-get install -y --no-install-recommends code \
     && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y --no-install-recommends cursor \
-    && rm -rf /var/lib/apt/lists/*
+# Zed only ships as a tarball. It draws with Vulkan, so it needs Mesa's
+# drivers in the box.
+ARG ZED_VERSION=1.33.0
+ARG ZED_SHA256=6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libvulkan1 mesa-vulkan-drivers \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL -o /tmp/zed.tar.gz \
+      https://github.com/zed-industries/zed/releases/download/v${ZED_VERSION}/zed-linux-x86_64.tar.gz \
+    && echo "${ZED_SHA256}  /tmp/zed.tar.gz" | sha256sum -c - \
+    && tar -C /opt -xzf /tmp/zed.tar.gz \
+    && rm /tmp/zed.tar.gz \
+    && ln -s /opt/zed.app/bin/zed /usr/local/bin/zed \
+    && cp /opt/zed.app/share/applications/dev.zed.Zed.desktop /usr/share/applications/ \
+    && cp -r /opt/zed.app/share/icons/hicolor /usr/share/icons/
 
 # With recommends: QEMU, OVMF and virtiofsd for Cowork
 RUN apt-get update && apt-get install -y claude-desktop \
