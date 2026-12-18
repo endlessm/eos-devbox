@@ -10,8 +10,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       bc bsdutils bzip2 ca-certificates coreutils curl diffutils findutils \
       gpg hostname iputils-ping less locales lsof man-db mount passwd pigz \
       pinentry-gnome3 procps rsync ssh sudo time tree unzip util-linux \
-      wget xauth zip \
+      wget xauth zip fontconfig \
     && rm -rf /var/lib/apt/lists/*
+
+# The box shares the user's home with the host, so its fontconfig cache
+# would land in ~/.cache/fontconfig, where Flatpak apps read it as a
+# listing of the host's fonts and lose all but DejaVu. Keep the box's
+# cache separate, and give the box the host's fonts.
+RUN sed -i \
+      -e 's|<cachedir prefix="xdg">fontconfig</cachedir>|<cachedir prefix="xdg">eos-devbox/fontconfig</cachedir>|' \
+      -e '\|<cachedir>~/.fontconfig</cachedir>|d' \
+      /etc/fonts/fonts.conf \
+    && grep -q 'eos-devbox/fontconfig' /etc/fonts/fonts.conf
+COPY fontconfig/09-eos-devbox-host-fonts.conf /etc/fonts/conf.d/
 
 # Toolchains: C, Python, Node
 RUN apt-get update && apt-get install -y --no-install-recommends \
