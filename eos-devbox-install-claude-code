@@ -1,0 +1,20 @@
+#!/bin/sh
+# Install the bundled Claude Code into $HOME the way its own installer
+# does, so it works offline and then keeps itself updated. Does nothing
+# if the user already has Claude Code.
+set -eu
+
+src=/usr/local/lib/claude-code
+bin="$HOME/.local/bin/claude"
+versions="$HOME/.local/share/claude/versions"
+
+if [ -e "$bin" ] || [ -L "$bin" ]; then
+  exit 0
+fi
+
+version=$(cat "$src/VERSION")
+mkdir -p "$versions" "$HOME/.local/bin"
+cp "$src/claude" "$versions/$version.tmp"
+mv "$versions/$version.tmp" "$versions/$version"
+ln -s "$versions/$version" "$bin"
+echo "Installed Claude Code $version"

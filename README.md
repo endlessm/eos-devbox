@@ -23,6 +23,14 @@ Creator Edition.
   the Containerfile pins its version and checksum: bump `ZED_VERSION` and
   `ZED_SHA256` to update it. `/opt/zed.app` is writable so Zed's own updater
   can update it in each user's box between image builds.
+- **[Claude Code](https://code.claude.com/),** one release from Anthropic's
+  download site in `/usr/local/lib/claude-code`, pinned the same way by
+  `CLAUDE_CODE_VERSION` and `CLAUDE_CODE_SHA256`. Claude Code runs from the
+  user's home directory, not from there: `eos-devbox-install-claude-code`
+  copies it to `~/.local/share/claude/versions` and links
+  `~/.local/bin/claude`, as its own installer would but without a network.
+  It updates itself from then on, so the pinned release only needs bumping
+  now and then.
 
 The vendor repositories stay configured in the image, so `sudo apt update &&
 sudo apt upgrade` inside the box updates the apps. Their signing keys are
@@ -55,5 +63,6 @@ Endless OS preloads the image during the image build. At first login,
 [`assemble/eos-devbox-setup`](assemble/eos-devbox-setup) creates the box from
 [`assemble/distrobox.ini`](assemble/distrobox.ini), exports the launchers
 listed in the image's `org.endlessos.eos-devbox.exported-apps` label
-(Claude Desktop, VS Code and Zed) to the desktop, and installs
-[Claude Code](https://code.claude.com/) into the user's home directory.
+(Claude Desktop, VS Code and Zed) to the desktop, and runs
+`eos-devbox-install-claude-code` to install Claude Code into the user's home
+directory, unless they already have it.

@@ -88,6 +88,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN apt-get update && apt-get install -y claude-desktop \
     && rm -rf /var/lib/apt/lists/*
 
+# Claude Code installs into each user's home and updates itself there.
+# Bundle one release so first login can install it offline.
+ARG CLAUDE_CODE_VERSION=2.1.352
+ARG CLAUDE_CODE_SHA256=8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa
+RUN mkdir -p /usr/local/lib/claude-code \
+    && curl -fsSL -o /usr/local/lib/claude-code/claude \
+      https://downloads.claude.ai/claude-code-releases/${CLAUDE_CODE_VERSION}/linux-x64/claude \
+    && echo "${CLAUDE_CODE_SHA256}  /usr/local/lib/claude-code/claude" | sha256sum -c - \
+    && chmod 0755 /usr/local/lib/claude-code/claude \
+    && echo "${CLAUDE_CODE_VERSION}" > /usr/local/lib/claude-code/VERSION
+COPY eos-devbox-install-claude-code /usr/local/bin/
+
 LABEL org.opencontainers.image.source=https://github.com/endlessm/eos-devbox
 LABEL org.opencontainers.image.description="Endless OS dev box for distrobox"
 # Launchers to export to the host after creating the box. They are listed
